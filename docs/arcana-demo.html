@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCANA · 塔罗心理探索</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset & Base ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0e0b18;
+  --parchment:#f5f0e8;
+  --gold:#b8955a;
+  --gold-light:#d4b07a;
+  --gold-dim:#6b5230;
+  --silver:#8a9ba8;
+  --mystic:#2a1f4e;
+  --mystic-mid:#3d2d6e;
+  --mystic-light:#6b50b8;
+  --ember:#c4502a;
+  --teal:#1a6b5a;
+  --teal-light:#2a9b7f;
+  --cream:#ede6d3;
+  --cream-dim:#c8bfa8;
+  --surface:#16112a;
+  --surface2:#1e1830;
+  --surface3:#251e3a;
+  --border:rgba(184,149,90,0.18);
+  --border-bright:rgba(184,149,90,0.45);
+  --text-primary:#e8dfc8;
+  --text-secondary:#9a8e78;
+  --text-dim:#5a5040;
+  --radius:6px;
+  --radius-lg:12px;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);
+  color:var(--text-primary);
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;
+  font-size:17px;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+a{color:var(--gold);text-decoration:none}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+input,select,textarea{font-family:inherit}
+img{max-width:100%;display:block}
+
+/* ─── Noise overlay ─── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:.4;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:2px}
+
+/* ─── Star canvas ─── */
+#star-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.6}
+
+/* ─── Pages ─── */
+.page{display:none;position:relative;z-index:1;min-height:100vh}
+.page.active{display:block}
+
+/* ─── NAV ─── */
+nav{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 2.5rem;
+  background:rgba(14,11,24,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:0.5px solid var(--border);
+}
+.nav-logo{
+  font-family:'Cinzel',serif;font-size:1.1rem;
+  letter-spacing:.25em;color:var(--gold);
+  display:flex;align-items:center;gap:.6rem;cursor:pointer;
+}
+.nav-logo span{font-size:.8rem;opacity:.6}
+.nav-links{display:flex;align-items:center;gap:2rem;list-style:none}
+.nav-links a{
+  font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--text-secondary);transition:color .25s;
+}
+.nav-links a:hover,.nav-links a.active-link{color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.nav-badge{
+  font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.12em;
+  padding:.3rem .8rem;border:0.5px solid var(--gold-dim);
+  color:var(--gold-dim);text-transform:uppercase;
+  transition:all .25s;
+}
+.nav-badge:hover{border-color:var(--gold);color:var(--gold)}
+.nav-pro{background:linear-gradient(135deg,var(--gold-dim),var(--gold));color:var(--ink);border:none;font-weight:500}
+.nav-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--mystic-mid);
+  border:1.5px solid var(--border-bright);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;color:var(--gold);font-family:'Cinzel',serif;cursor:pointer;
+}
+
+/* ─── Disclaimer Modal ─── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(8,6,16,.95);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;
+}
+.modal-overlay.show{display:flex}
+.modal-box{
+  max-width:540px;width:90%;
+  background:var(--surface);
+  border:0.5px solid var(--border-bright);
+  padding:2.5rem;
+  position:relative;
+}
+.modal-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.modal-sigil{
+  text-align:center;font-size:2rem;margin-bottom:1.2rem;opacity:.5;
+  font-family:'Cinzel',serif;color:var(--gold);
+}
+.modal-title{
+  font-family:'Cinzel',serif;font-size:1rem;
+  letter-spacing:.2em;text-align:center;color:var(--gold);
+  margin-bottom:1.2rem;text-transform:uppercase;
+}
+.modal-text{font-size:.85rem;line-height:1.9;color:var(--text-secondary);margin-bottom:1.5rem}
+.modal-text strong{color:var(--text-primary);font-weight:400}
+.modal-check{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:1.5rem;cursor:pointer}
+.modal-check input{margin-top:.25rem;accent-color:var(--gold);width:14px;height:14px;flex-shrink:0}
+.modal-check span{font-size:.8rem;color:var(--text-secondary);line-height:1.7}
+.btn-disclaimer{
+  width:100%;padding:.9rem;
+  background:var(--mystic);border:0.5px solid var(--mystic-light);
+  color:var(--text-primary);font-family:'Cinzel',serif;
+  font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;
+  opacity:.4;pointer-events:none;transition:all .3s;
+}
+.btn-disclaimer.ready{opacity:1;pointer-events:auto;cursor:pointer;background:var(--mystic-mid)}
+.btn-disclaimer.ready:hover{background:var(--mystic-light);border-color:var(--gold);color:var(--gold)}
+
+/* ─── Buttons ─── */
+.btn-primary{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.75rem 1.8rem;
+  background:linear-gradient(135deg,var(--gold-dim) 0%,var(--gold) 100%);
+  color:var(--ink);font-family:'Cinzel',serif;font-size:.75rem;
+  letter-spacing:.18em;text-transform:uppercase;font-weight:500;
+  border:none;transition:opacity .25s;
+}
+.btn-primary:hover{opacity:.85}
+.btn-outline{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.75rem 1.8rem;
+  background:transparent;
+  border:0.5px solid var(--border-bright);
+  color:var(--text-secondary);font-family:'Cinzel',serif;font-size:.75rem;
+  letter-spacing:.18em;text-transform:uppercase;
+  transition:all .25s;
+}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.btn-ghost{
+  background:transparent;color:var(--text-secondary);
+  font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.15em;
+  text-transform:uppercase;border:none;padding:.5rem 1rem;
+  transition:color .2s;
+}
+.btn-ghost:hover{color:var(--gold)}
+
+/* ─── Section helpers ─── */
+.section-eyebrow{
+  font-family:'Cinzel',serif;font-size:.65rem;
+  letter-spacing:.35em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:.6rem;
+}
+.section-title{
+  font-family:'Cinzel',serif;font-weight:400;
+  line-height:1.25;color:var(--text-primary);
+}
+.divider{
+  display:flex;align-items:center;gap:1.2rem;
+  margin:2.5rem 0;opacity:.4;
+}
+.divider::before,.divider::after{content:'';flex:1;height:.5px;background:var(--gold)}
+.divider span{font-size:.7rem;color:var(--gold);letter-spacing:.2em}
+.tag{
+  display:inline-block;font-family:'Cinzel',serif;font-size:.6rem;
+  letter-spacing:.15em;text-transform:uppercase;padding:.2rem .6rem;
+  border:0.5px solid currentColor;
+}
+.tag-free{color:var(--teal-light);border-color:var(--teal)}
+.tag-pro{color:var(--gold);border-color:var(--gold-dim)}
+.tag-new{color:var(--ember);border-color:var(--ember)}
+
+/* ════════════════════════════════════
+   PAGE 1 — LANDING
+════════════════════════════════════ */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:6rem 2rem 4rem;text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero-ornament{
+  position:absolute;width:600px;height:600px;
+  border-radius:50%;
+  border:0.5px solid rgba(184,149,90,.06);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  animation:spin 60s linear infinite;
+}
+.hero-ornament:nth-child(2){width:800px;height:800px;animation-duration:90s;animation-direction:reverse}
+.hero-ornament:nth-child(3){width:400px;height:400px;animation-duration:40s}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hero-label{
+  font-family:'Cinzel',serif;font-size:.65rem;
+  letter-spacing:.5em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.8rem;opacity:.8;
+}
+.hero-title{
+  font-family:'Cinzel',serif;font-size:clamp(2.8rem,7vw,5.5rem);
+  font-weight:400;line-height:1.1;
+  color:var(--text-primary);margin-bottom:.5rem;
+  text-shadow:0 0 60px rgba(184,149,90,.15);
+}
+.hero-title em{color:var(--gold);font-style:normal}
+.hero-sub{
+  font-size:1rem;color:var(--text-secondary);
+  max-width:440px;margin:.8rem auto 2.5rem;
+  line-height:1.85;font-style:italic;
+}
+.hero-cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem}
+.hero-scroll{
+  font-size:.65rem;letter-spacing:.25em;color:var(--text-dim);
+  text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+}
+.scroll-line{width:.5px;height:40px;background:var(--border-bright);animation:scrollPulse 2s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(.5)}50%{opacity:1;transform:scaleY(1)}}
+
+/* Feature strip */
+.features{
+  padding:5rem 2rem;
+  max-width:1100px;margin:0 auto;
+}
+.features-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1.5px;background:var(--border);
+}
+.feature-card{
+  background:var(--surface);padding:2rem 1.8rem;
+  transition:background .25s;
+}
+.feature-card:hover{background:var(--surface2)}
+.feature-icon{
+  font-family:'Cinzel',serif;font-size:1.4rem;
+  color:var(--gold);margin-bottom:1rem;opacity:.7;
+}
+.feature-name{
+  font-family:'Cinzel',serif;font-size:.85rem;
+  letter-spacing:.1em;color:var(--text-primary);
+  margin-bottom:.5rem;
+}
+.feature-desc{font-size:.82rem;color:var(--text-secondary);line-height:1.75}
+
+/* Spreads preview */
+.spreads-section{padding:5rem 2rem;max-width:1100px;margin:0 auto}
+.spreads-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:1rem;margin-top:2rem;
+}
+.spread-card{
+  background:var(--surface);border:0.5px solid var(--border);
+  padding:1.5rem;cursor:pointer;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.spread-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:scaleX(0);transition:transform .3s;
+}
+.spread-card:hover::after{transform:scaleX(1)}
+.spread-card:hover{border-color:var(--border-bright);background:var(--surface2)}
+.spread-count{
+  font-family:'Cinzel',serif;font-size:2rem;
+  color:var(--gold);opacity:.3;margin-bottom:.5rem;
+}
+.spread-name{
+  font-family:'Cinzel',serif;font-size:.8rem;
+  letter-spacing:.1em;color:var(--text-primary);margin-bottom:.3rem;
+}
+.spread-desc{font-size:.76rem;color:var(--text-secondary)}
+.spread-lock{position:absolute;top:1rem;right:1rem;font-size:.65rem;color:var(--gold-dim)}
+
+/* ════════════════════════════════════
+   PAGE 2 — READING (占卜流程)
+════════════════════════════════════ */
+.reading-page{padding:2rem 2rem 4rem;max-width:860px;margin:0 auto}
+
+/* Step indicator */
+.steps{
+  display:flex;align-items:center;gap:0;margin-bottom:3rem;
+  justify-content:center;
+}
+.step{
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  position:relative;
+}
+.step-num{
+  width:32px;height:32px;border-radius:50%;
+  border:0.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;font-size:.7rem;color:var(--text-dim);
+  transition:all .3s;
+}
+.step.active .step-num{border-color:var(--gold);color:var(--gold);background:rgba(184,149,90,.1)}
+.step.done .step-num{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.step-label{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase}
+.step.active .step-label{color:var(--gold)}
+.step-line{width:60px;height:.5px;background:var(--border);margin-bottom:1.2rem;flex-shrink:0}
+
+/* Step panels */
+.step-panel{display:none}
+.step-panel.active{display:block;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Direction selector */
+.direction-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;
+  max-width:520px;margin:1.5rem auto 0;
+}
+.direction-card{
+  background:var(--surface);border:0.5px solid var(--border);
+  padding:1.5rem;cursor:pointer;text-align:center;
+  transition:all .25s;
+}
+.direction-card:hover,.direction-card.selected{
+  border-color:var(--border-bright);background:var(--surface2);
+}
+.direction-card.selected{border-color:var(--gold)}
+.dir-symbol{font-size:1.5rem;margin-bottom:.6rem;opacity:.6}
+.dir-name{font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:.1em;color:var(--text-primary)}
+.dir-desc{font-size:.75rem;color:var(--text-secondary);margin-top:.3rem}
+
+/* Question input */
+.question-wrap{max-width:520px;margin:1.5rem auto 0}
+.question-input{
+  width:100%;background:var(--surface);
+  border:0.5px solid var(--border);
+  padding:1rem 1.2rem;color:var(--text-primary);
+  font-family:'Cormorant Garamond',serif;font-size:.95rem;font-style:italic;
+  resize:none;transition:border-color .25s;outline:none;
+}
+.question-input:focus{border-color:var(--border-bright)}
+.question-input::placeholder{color:var(--text-dim);font-style:italic}
+.input-hint{font-size:.72rem;color:var(--text-dim);margin-top:.5rem;text-align:right;font-style:italic}
+
+/* Spread selector */
+.spread-select-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:1rem;margin-top:1.5rem;
+}
+.spread-option{
+  background:var(--surface);border:0.5px solid var(--border);
+  padding:1.2rem;cursor:pointer;text-align:center;
+  transition:all .25s;position:relative;
+}
+.spread-option:hover{border-color:var(--border-bright);background:var(--surface2)}
+.spread-option.selected{border-color:var(--gold);background:var(--surface2)}
+.spread-option.locked{opacity:.5;cursor:default}
+.spread-option-lock{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(14,11,24,.7);
+  font-size:.65rem;font-family:'Cinzel',serif;
+  color:var(--gold-dim);letter-spacing:.1em;
+  flex-direction:column;gap:.4rem;
+}
+.spread-pips{
+  display:flex;gap:3px;justify-content:center;margin-bottom:.6rem;flex-wrap:wrap;
+  max-width:80px;margin-left:auto;margin-right:auto;
+}
+.pip{width:6px;height:10px;background:var(--border);border-radius:1px}
+.spread-option.selected .pip{background:var(--gold)}
+.spread-opt-name{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.1em;color:var(--text-primary)}
+.spread-opt-count{font-size:.68rem;color:var(--text-secondary);margin-top:.2rem}
+
+/* Card spread area */
+.card-arena{
+  min-height:320px;display:flex;align-items:center;
+  justify-content:center;margin:2rem 0;
+  position:relative;
+}
+.cards-row{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap}
+
+/* Tarot card */
+.tarot-card{
+  width:90px;aspect-ratio:2/3.4;
+  background:var(--surface);
+  border:0.5px solid var(--border);
+  border-radius:var(--radius);
+  cursor:pointer;position:relative;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  transform-style:preserve-3d;
+  perspective:800px;
+}
+.tarot-card:hover:not(.revealed){transform:translateY(-6px) scale(1.02)}
+.tarot-card.revealed{transform:translateY(-10px);border-color:var(--gold);cursor:default}
+.tarot-card.reversed .card-face{transform:rotate(180deg)}
+.card-back,.card-face{
+  position:absolute;inset:0;border-radius:var(--radius);
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;
+  backface-visibility:hidden;
+}
+.card-back{background:var(--surface2)}
+.card-back-pattern{
+  width:54px;height:54px;opacity:.25;
+}
+.card-face{
+  background:linear-gradient(160deg,var(--surface3) 0%,var(--surface) 100%);
+  opacity:0;transition:opacity .3s .15s;padding:.5rem;
+}
+.tarot-card.revealed .card-face{opacity:1}
+.tarot-card.revealed .card-back{opacity:0}
+.card-pos-label{
+  position:absolute;top:5px;left:0;right:0;
+  text-align:center;font-family:'Cinzel',serif;font-size:.52rem;
+  letter-spacing:.12em;color:var(--text-dim);text-transform:uppercase;
+  z-index:2;
+}
+.tarot-card.revealed .card-pos-label{color:var(--gold-dim)}
+.card-symbol{font-size:1.6rem;margin-bottom:.3rem;transition:all .4s .2s;opacity:0;transform:scale(.6)}
+.tarot-card.revealed .card-symbol{opacity:1;transform:scale(1)}
+.card-name{
+  font-family:'Cinzel',serif;font-size:.55rem;
+  letter-spacing:.08em;color:var(--gold);text-align:center;
+  opacity:0;transform:translateY(4px);transition:all .35s .3s;
+  line-height:1.3;
+}
+.tarot-card.revealed .card-name{opacity:1;transform:translateY(0)}
+.reversed-tag{
+  font-family:'Cinzel',serif;font-size:.45rem;
+  color:var(--ember);letter-spacing:.08em;margin-top:.15rem;
+  opacity:0;transition:opacity .3s .35s;
+}
+.tarot-card.revealed.reversed .reversed-tag{opacity:1}
+
+/* Reading result */
+.result-container{
+  background:var(--surface);border:0.5px solid var(--border);
+  position:relative;overflow:hidden;margin-top:1.5rem;
+}
+.result-container::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.result-header{
+  padding:1.2rem 1.5rem;border-bottom:0.5px solid var(--border);
+  display:flex;align-items:center;gap:1rem;
+}
+.result-icon{font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);opacity:.6}
+.result-meta{flex:1}
+.result-title{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.15em;color:var(--gold);text-transform:uppercase}
+.result-subtitle{font-size:.72rem;color:var(--text-secondary);margin-top:.1rem}
+.result-body{padding:1.5rem}
+.result-text{
+  font-size:.9rem;line-height:2;color:var(--text-secondary);
+  font-style:italic;
+}
+.result-text strong{color:var(--text-primary);font-weight:400;font-style:normal}
+.result-quote{
+  margin:1.2rem 0;padding:1rem 1.2rem;
+  border-left:2px solid var(--gold);background:rgba(184,149,90,.04);
+  font-size:1rem;color:var(--gold-light);font-style:italic;
+  line-height:1.8;
+}
+/* Paywall blur overlay */
+.paywall{
+  position:relative;overflow:hidden;
+}
+.paywall-blur{
+  position:absolute;bottom:0;left:0;right:0;height:160px;
+  background:linear-gradient(to bottom,transparent,var(--surface) 70%);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:1.5rem;
+}
+.paywall-text{
+  font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.15em;
+  color:var(--text-secondary);text-align:center;margin-bottom:.8rem;
+  text-transform:uppercase;
+}
+
+/* Mood rating */
+.mood-rating{
+  display:flex;align-items:center;gap:.8rem;
+  padding:1rem 1.5rem;border-top:0.5px solid var(--border);
+}
+.mood-label{font-size:.72rem;color:var(--text-secondary)}
+.mood-stars{display:flex;gap:.3rem}
+.mood-star{
+  font-size:1.1rem;cursor:pointer;color:var(--text-dim);
+  transition:color .15s;
+}
+.mood-star:hover,.mood-star.active{color:var(--gold)}
+
+/* Share bar */
+.share-bar{
+  padding:1rem 1.5rem;border-top:0.5px solid var(--border);
+  display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;
+}
+.share-label{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;color:var(--text-dim);text-transform:uppercase}
+
+/* ════════════════════════════════════
+   PAGE 3 — DAILY
+════════════════════════════════════ */
+.daily-page{max-width:700px;margin:0 auto;padding:3rem 2rem}
+.daily-hero{
+  text-align:center;padding:3rem 0 2rem;position:relative;
+}
+.daily-date{
+  font-family:'Cinzel',serif;font-size:.65rem;
+  letter-spacing:.3em;color:var(--gold);text-transform:uppercase;
+  margin-bottom:.8rem;
+}
+.daily-card-showcase{
+  width:130px;height:220px;margin:2rem auto;
+  background:linear-gradient(160deg,var(--surface3),var(--surface));
+  border:0.5px solid var(--border-bright);border-radius:var(--radius);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;transition:transform .3s;
+}
+.daily-card-showcase:hover{transform:translateY(-4px)}
+.daily-card-showcase::before{
+  content:'';position:absolute;inset:8px;
+  border:0.5px solid rgba(184,149,90,.15);border-radius:4px;
+}
+.daily-symbol{font-size:2.8rem;margin-bottom:.6rem;opacity:.7}
+.daily-cardname{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.12em;color:var(--gold)}
+.daily-theme{
+  font-family:'Cinzel',serif;font-size:1.4rem;
+  color:var(--text-primary);margin:1rem 0 .4rem;
+}
+.daily-content{
+  font-size:.88rem;color:var(--text-secondary);
+  line-height:1.95;font-style:italic;max-width:500px;margin:0 auto;
+}
+.checkin-strip{
+  margin:2.5rem 0;padding:1.2rem 1.5rem;
+  background:var(--surface);border:0.5px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+}
+.checkin-left .checkin-title{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.1em;color:var(--text-primary)}
+.checkin-left .checkin-streak{font-size:.72rem;color:var(--gold);margin-top:.2rem}
+.checkin-dots{display:flex;gap:.4rem}
+.checkin-dot{
+  width:28px;height:28px;border-radius:50%;
+  border:0.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.6rem;font-family:'Cinzel',serif;color:var(--text-dim);
+}
+.checkin-dot.done{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.checkin-dot.today{border-color:var(--gold);color:var(--gold)}
+
+/* ════════════════════════════════════
+   PAGE 4 — CARDS LIBRARY
+════════════════════════════════════ */
+.library-page{max-width:1100px;margin:0 auto;padding:3rem 2rem}
+.library-filters{
+  display:flex;gap:.5rem;flex-wrap:wrap;margin:1.5rem 0 2rem;
+}
+.filter-btn{
+  padding:.4rem 1rem;border:0.5px solid var(--border);
+  background:transparent;color:var(--text-secondary);
+  font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.1em;
+  text-transform:uppercase;cursor:pointer;transition:all .2s;
+}
+.filter-btn:hover,.filter-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(184,149,90,.06)}
+.cards-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
+  gap:.8rem;
+}
+.card-thumb{
+  background:var(--surface);border:0.5px solid var(--border);
+  aspect-ratio:2/3.2;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;cursor:pointer;
+  transition:all .25s;position:relative;overflow:hidden;
+  border-radius:var(--radius);
+}
+.card-thumb:hover{border-color:var(--border-bright);transform:translateY(-3px);background:var(--surface2)}
+.card-thumb-symbol{font-size:1.4rem;margin-bottom:.4rem;opacity:.5}
+.card-thumb-name{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.06em;color:var(--text-secondary);text-align:center;padding:0 .3rem}
+.card-thumb-arcana{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:.2rem;text-align:center;
+  font-size:.45rem;font-family:'Cinzel',serif;letter-spacing:.08em;
+  color:var(--text-dim);background:rgba(14,11,24,.7);
+}
+.card-thumb.major .card-thumb-arcana{color:var(--gold-dim)}
+
+/* ════════════════════════════════════
+   PAGE 5 — JOURNAL
+════════════════════════════════════ */
+.journal-page{max-width:920px;margin:0 auto;padding:3rem 2rem}
+.journal-stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:1px;background:var(--border);margin-bottom:2rem;
+}
+.stat-card{
+  background:var(--surface);padding:1.2rem 1.5rem;
+}
+.stat-value{
+  font-family:'Cinzel',serif;font-size:1.8rem;
+  color:var(--gold);line-height:1;margin-bottom:.3rem;
+}
+.stat-label{font-size:.7rem;color:var(--text-secondary);font-family:'Cinzel',serif;letter-spacing:.08em}
+.guardian-card{
+  background:var(--surface);border:0.5px solid var(--border);
+  padding:1.5rem;margin-bottom:2rem;display:flex;gap:1.5rem;align-items:center;
+}
+.guardian-symbol{font-size:2.5rem;opacity:.5;flex-shrink:0}
+.guardian-info .guardian-title{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:.3rem}
+.guardian-info .guardian-name{font-family:'Cinzel',serif;font-size:1.2rem;color:var(--text-primary)}
+.guardian-info .guardian-desc{font-size:.8rem;color:var(--text-secondary);font-style:italic;margin-top:.3rem}
+.history-list{display:flex;flex-direction:column;gap:1px;background:var(--border)}
+.history-item{
+  background:var(--surface);padding:1.2rem 1.5rem;
+  display:flex;gap:1.5rem;align-items:center;cursor:pointer;
+  transition:background .2s;
+}
+.history-item:hover{background:var(--surface2)}
+.history-date{font-family:'Cinzel',serif;font-size:.62rem;color:var(--text-dim);letter-spacing:.08em;min-width:80px}
+.history-cards{display:flex;gap:.3rem;flex-shrink:0}
+.history-pip{
+  width:22px;height:34px;background:var(--surface3);
+  border:0.5px solid var(--border);border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.65rem;
+}
+.history-body{flex:1}
+.history-direction{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.08em;color:var(--gold);text-transform:uppercase;margin-bottom:.2rem}
+.history-question{font-size:.82rem;color:var(--text-secondary);font-style:italic;line-height:1.4}
+.history-quote{font-size:.75rem;color:var(--text-primary);margin-top:.3rem;opacity:.7}
+
+/* ════════════════════════════════════
+   PAGE 6 — PRICING
+════════════════════════════════════ */
+.pricing-page{max-width:980px;margin:0 auto;padding:4rem 2rem}
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:1px;background:var(--border);margin-top:2.5rem;
+}
+.plan-card{
+  background:var(--surface);padding:2rem 1.8rem;
+  position:relative;
+}
+.plan-card.featured{background:var(--surface2)}
+.plan-badge{
+  position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+  background:var(--gold);color:var(--ink);
+  font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;
+  padding:.25rem .8rem;white-space:nowrap;
+}
+.plan-tier{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;margin-bottom:.8rem;margin-top:.5rem}
+.plan-price{
+  font-family:'Cinzel',serif;font-size:2.2rem;
+  color:var(--text-primary);line-height:1;margin-bottom:.3rem;
+}
+.plan-price sup{font-size:.9rem;vertical-align:top;margin-top:.4rem;color:var(--text-secondary)}
+.plan-price sub{font-size:.7rem;color:var(--text-secondary);font-family:'Cormorant Garamond',serif}
+.plan-desc{font-size:.78rem;color:var(--text-secondary);margin-bottom:1.5rem;line-height:1.7}
+.plan-features{list-style:none;margin-bottom:2rem}
+.plan-features li{
+  font-size:.8rem;color:var(--text-secondary);padding:.35rem 0;
+  border-bottom:0.5px solid var(--border);display:flex;gap:.6rem;align-items:flex-start;
+  line-height:1.5;
+}
+.plan-features li::before{content:'✦';color:var(--gold);font-size:.55rem;margin-top:.2rem;flex-shrink:0}
+.plan-features li.inactive{opacity:.35}
+.plan-features li.inactive::before{content:'—';color:var(--text-dim)}
+
+/* ════════════════════════════════════
+   PAGE 7 — PROFILE
+════════════════════════════════════ */
+.profile-page{max-width:760px;margin:0 auto;padding:3rem 2rem}
+.profile-header{
+  display:flex;gap:1.5rem;align-items:center;
+  padding:2rem;background:var(--surface);border:0.5px solid var(--border);
+  margin-bottom:1.5rem;
+}
+.profile-avatar{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--mystic-mid);border:1.5px solid var(--border-bright);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;font-size:1.2rem;color:var(--gold);flex-shrink:0;
+}
+.profile-name{font-family:'Cinzel',serif;font-size:1rem;letter-spacing:.08em;color:var(--text-primary)}
+.profile-email{font-size:.75rem;color:var(--text-secondary);margin-top:.2rem}
+.profile-tier-badge{
+  margin-top:.5rem;display:inline-flex;align-items:center;gap:.4rem;
+  font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.15em;color:var(--gold);
+  border:0.5px solid var(--gold-dim);padding:.2rem .7rem;text-transform:uppercase;
+}
+.settings-group{margin-bottom:2rem}
+.settings-title{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:0.5px solid var(--border)}
+.settings-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 0;border-bottom:0.5px solid var(--border);
+}
+.settings-row-label{font-size:.82rem;color:var(--text-primary)}
+.settings-row-sub{font-size:.72rem;color:var(--text-secondary);margin-top:.1rem}
+.toggle{
+  width:36px;height:20px;background:var(--surface3);border-radius:10px;
+  position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;
+  border:0.5px solid var(--border);
+}
+.toggle.on{background:var(--teal)}
+.toggle::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:14px;height:14px;border-radius:50%;background:var(--text-dim);
+  transition:transform .2s, background .2s;
+}
+.toggle.on::after{transform:translateX(16px);background:#fff}
+.danger-zone{margin-top:1.5rem;padding:1.5rem;border:0.5px solid rgba(196,80,42,.2);background:rgba(196,80,42,.04)}
+.danger-title{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.2em;color:var(--ember);text-transform:uppercase;margin-bottom:1rem}
+
+/* ════════════════════════════════════
+   SHARE PREVIEW MODAL
+════════════════════════════════════ */
+.share-preview{
+  width:100%;max-width:400px;margin:0 auto;
+  background:#0a0612;border:0.5px solid var(--border-bright);
+  aspect-ratio:1/1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;text-align:center;position:relative;overflow:hidden;
+}
+.share-preview::before{
+  content:'';position:absolute;
+  width:300px;height:300px;border-radius:50%;
+  border:0.5px solid rgba(184,149,90,.08);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+}
+.share-preview .sp-eyebrow{font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.3em;color:var(--gold);opacity:.6;margin-bottom:1rem;text-transform:uppercase}
+.share-preview .sp-card{font-family:'Cinzel',serif;font-size:1.6rem;color:var(--gold);margin-bottom:.3rem}
+.share-preview .sp-quote{font-size:.82rem;color:var(--text-secondary);font-style:italic;line-height:1.8;max-width:260px;margin-bottom:1.2rem}
+.share-preview .sp-brand{font-family:'Cinzel',serif;font-size:.5rem;letter-spacing:.3em;color:var(--text-dim);text-transform:uppercase}
+.share-modal .modal-box{max-width:600px}
+
+/* ─── Toast ─── */
+.toast{
+  position:fixed;bottom:2rem;right:2rem;z-index:600;
+  background:var(--surface2);border:0.5px solid var(--border-bright);
+  padding:.9rem 1.4rem;font-family:'Cinzel',serif;font-size:.72rem;
+  letter-spacing:.1em;color:var(--text-primary);
+  transform:translateY(80px);opacity:0;
+  transition:all .3s;pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ─── Crisis card ─── */
+.crisis-card{
+  background:rgba(26,107,90,.1);border:0.5px solid rgba(26,107,90,.4);
+  padding:1.5rem;margin:1rem 0;
+}
+.crisis-title{font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.15em;color:var(--teal-light);text-transform:uppercase;margin-bottom:.6rem}
+.crisis-text{font-size:.82rem;color:var(--text-secondary);line-height:1.8;margin-bottom:.8rem}
+.crisis-hotline{font-family:'Cinzel',serif;font-size:.8rem;color:var(--teal-light)}
+
+/* ─── Upgrade modal ─── */
+.upgrade-modal .modal-box{max-width:480px}
+.upgrade-feature-list{margin:1rem 0}
+.upgrade-feature-list li{font-size:.82rem;color:var(--text-secondary);padding:.35rem 0;display:flex;gap:.6rem}
+.upgrade-feature-list li::before{content:'✦';color:var(--gold);font-size:.55rem;margin-top:.25rem;flex-shrink:0}
+
+/* ─── Responsive ─── */
+@media(max-width:640px){
+  nav{padding:.8rem 1.2rem}
+  .nav-links{display:none}
+  .hero-title{font-size:2.4rem}
+  .direction-grid{grid-template-columns:1fr 1fr}
+  .pricing-grid{grid-template-columns:1fr}
+  .steps .step-line{width:30px}
+}
+
+/* ─── Animations ─── */
+.fade-in{animation:fadeIn .5s ease both}
+.fade-in-up{animation:fadeUp .5s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* Stagger */
+.stagger>*{animation:fadeUp .5s ease both}
+.stagger>*:nth-child(1){animation-delay:.05s}
+.stagger>*:nth-child(2){animation-delay:.12s}
+.stagger>*:nth-child(3){animation-delay:.19s}
+.stagger>*:nth-child(4){animation-delay:.26s}
+.stagger>*:nth-child(5){animation-delay:.33s}
+</style>
+</head>
+<body>
+
+<!-- ─── Star canvas ─── -->
+<canvas id="star-canvas"></canvas>
+
+<!-- ════ DISCLAIMER MODAL ════ -->
+<div class="modal-overlay show" id="disclaimerModal">
+  <div class="modal-box fade-in">
+    <div class="modal-sigil">☽ ✦ ☾</div>
+    <div class="modal-title">踏入之前，请先了解</div>
+    <p class="modal-text">
+      <strong>ARCANA</strong> 是一款基于荣格原型心理学的<strong>心理探索与娱乐工具</strong>。塔罗牌是一种帮助你向内审视、探索潜意识的投射媒介，不同于任何形式的占卜或预测。<br><br>
+      本平台的所有解读内容由 AI 生成，仅供<strong>娱乐与自我觉察参考</strong>，不构成对未来的预测，不替代心理咨询、医疗诊断或法律建议。
+    </p>
+    <label class="modal-check">
+      <input type="checkbox" id="disclaimerCheck" onchange="checkDisclaimer()">
+      <span>我已了解并同意：本服务为娱乐及心理探索用途，解读内容不具法律效力，不替代任何专业意见。</span>
+    </label>
+    <button class="btn-disclaimer" id="disclaimerBtn" onclick="acceptDisclaimer()">我已了解，开始探索</button>
+  </div>
+</div>
+
+<!-- ════ UPGRADE MODAL ════ -->
+<div class="modal-overlay upgrade-modal" id="upgradeModal">
+  <div class="modal-box">
+    <div class="modal-sigil" style="font-size:1.4rem">✦</div>
+    <div class="modal-title">解锁更深的探索</div>
+    <p class="modal-text">此牌阵需要 <strong>Pro 会员</strong>才能使用。升级后即刻解锁所有高级功能：</p>
+    <ul class="upgrade-feature-list">
+      <li>凯尔特十字、五芒星阵、关系牌阵等全部牌阵</li>
+      <li>AI 深度解读（900-1100字，逐牌详析）</li>
+      <li>无限次每日占卜，历史记录无上限</li>
+      <li>占卜日记与守护牌分析</li>
+    </ul>
+    <div style="display:flex;gap:.8rem;margin-top:1.5rem">
+      <button class="btn-primary" style="flex:1" onclick="closeUpgrade();navigate('pricing')">查看会员方案</button>
+      <button class="btn-ghost" onclick="closeUpgrade()">稍后再说</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SHARE MODAL ════ -->
+<div class="modal-overlay share-modal" id="shareModal">
+  <div class="modal-box">
+    <div class="modal-title">分享你的解读</div>
+    <div class="share-preview" id="sharePreview">
+      <div class="sp-eyebrow">✦ ARCANA · 心理探索 ✦</div>
+      <div class="sp-card" id="shareCardName">星星</div>
+      <div class="sp-quote" id="shareQuote">在混沌之后，平静已悄然降临，相信内心那道微光的指引。</div>
+      <div class="sp-brand">arcana.app</div>
+    </div>
+    <div style="display:flex;gap:.8rem;margin-top:1.5rem">
+      <button class="btn-primary" style="flex:1" onclick="copyShareLink()">复制分享链接</button>
+      <button class="btn-outline" style="flex:1" onclick="downloadCard()">保存图片</button>
+    </div>
+    <button class="btn-ghost" style="width:100%;margin-top:.5rem" onclick="closeShare()">关闭</button>
+  </div>
+</div>
+
+<!-- ════ NAV ════ -->
+<nav id="mainNav" style="display:none">
+  <div class="nav-logo" onclick="navigate('home')">
+    <span style="font-size:1rem">✦</span> ARCANA <span>占星</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="navigate('reading')" data-page="reading">今日占卜</a></li>
+    <li><a href="#" onclick="navigate('daily')" data-page="daily">每日运势</a></li>
+    <li><a href="#" onclick="navigate('cards')" data-page="cards">牌义百科</a></li>
+    <li><a href="#" onclick="navigate('journal')" data-page="journal">占卜日记</a></li>
+    <li><a href="#" onclick="navigate('pricing')" data-page="pricing">会员方案</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="tag tag-free" style="font-size:.55rem">今日剩余 1 次</span>
+    <button class="nav-badge nav-pro" onclick="navigate('pricing')">升级 Pro</button>
+    <div class="nav-avatar" onclick="navigate('profile')">月</div>
+  </div>
+</nav>
+
+<!-- ════════════════ PAGE: HOME ════════════════ -->
+<div id="page-home" class="page active">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-ornament"></div>
+    <div class="hero-ornament"></div>
+    <div class="hero-ornament"></div>
+    <p class="hero-label fade-in">古老智慧 · 现代解读 · 心理探索</p>
+    <h1 class="hero-title fade-in" style="animation-delay:.1s">命运的<em>低语</em><br>尽在牌中</h1>
+    <p class="hero-sub fade-in" style="animation-delay:.2s">每天一次免费的塔罗牌心理解读，让古老的象征语言成为你探索内在世界的镜子</p>
+    <div class="hero-cta fade-in" style="animation-delay:.3s">
+      <button class="btn-primary" onclick="navigate('reading')">开始今日占卜</button>
+      <button class="btn-outline" onclick="navigate('daily')">查看每日运势</button>
+    </div>
+    <div class="hero-scroll fade-in" style="animation-delay:.5s">
+      <div class="scroll-line"></div>
+      <span>向下探索</span>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <p class="section-eyebrow">为何选择 ARCANA</p>
+      <h2 class="section-title" style="font-size:1.6rem">不只是占卜，更是自我对话</h2>
+    </div>
+    <div class="features-grid stagger">
+      <div class="feature-card">
+        <div class="feature-icon">☽</div>
+        <div class="feature-name">AI 深度解读</div>
+        <div class="feature-desc">基于荣格原型理论，AI 生成温暖、有洞察力的个性化解读，帮助你看见隐藏在日常之下的内在模式。</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✦</div>
+        <div class="feature-name">每日免费占卜</div>
+        <div class="feature-desc">每天一次三牌阵解读免费开放，无需付费即可体验塔罗牌的心理探索之旅。</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">◯</div>
+        <div class="feature-name">5种专业牌阵</div>
+        <div class="feature-desc">从简单的每日一问到复杂的凯尔特十字，不同深度的牌阵满足你不同层次的探索需求。</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⊕</div>
+        <div class="feature-name">占卜日记</div>
+        <div class="feature-desc">记录并回顾历史占卜，发现你的守护牌，追踪情绪变化曲线，积累属于你的内在洞察库。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spreads -->
+  <section class="spreads-section">
+    <div style="text-align:center;margin-bottom:.5rem">
+      <p class="section-eyebrow">牌阵系统</p>
+      <h2 class="section-title" style="font-size:1.6rem">选择你的探索深度</h2>
+    </div>
+    <div class="spreads-grid stagger">
+      <div class="spread-card" onclick="navigate('reading')">
+        <div class="spread-count">1</div>
+        <div class="spread-name">每日一问</div>
+        <div class="spread-desc">单张牌，聚焦当下核心信息</div>
+        <div style="margin-top:.8rem"><span class="tag tag-free">免费</span></div>
+      </div>
+      <div class="spread-card" onclick="navigate('reading')">
+        <div class="spread-count">3</div>
+        <div class="spread-name">三牌阵</div>
+        <div class="spread-desc">过去 · 现在 · 未来</div>
+        <div style="margin-top:.8rem"><span class="tag tag-free">免费每日1次</span></div>
+      </div>
+      <div class="spread-card" onclick="showUpgrade()">
+        <div class="spread-count">5</div>
+        <div class="spread-name">五芒星阵</div>
+        <div class="spread-desc">五个维度全面分析</div>
+        <div style="margin-top:.8rem"><span class="tag tag-pro">Pro</span></div>
+        <div class="spread-lock">🔒</div>
+      </div>
+      <div class="spread-card" onclick="showUpgrade()">
+        <div class="spread-count">10</div>
+        <div class="spread-name">凯尔特十字</div>
+        <div class="spread-desc">最经典的深度牌阵</div>
+        <div style="margin-top:.8rem"><span class="tag tag-pro">Pro</span></div>
+        <div class="spread-lock">🔒</div>
+      </div>
+      <div class="spread-card" onclick="showUpgrade()">
+        <div class="spread-count">7</div>
+        <div class="spread-name">关系牌阵</div>
+        <div class="spread-desc">探索两人之间的能量</div>
+        <div style="margin-top:.8rem"><span class="tag tag-pro">Pro</span></div>
+        <div class="spread-lock">🔒</div>
+      </div>
+    </div>
+  </section>
+
+  <div style="padding:4rem 2rem 6rem;text-align:center">
+    <p class="section-eyebrow">立即开始</p>
+    <h2 class="section-title" style="font-size:1.8rem;margin-bottom:1rem">今日的牌在等待你</h2>
+    <p style="color:var(--text-secondary);font-style:italic;margin-bottom:2rem;font-size:.9rem">每天第一次三牌阵占卜完全免费，无需注册</p>
+    <button class="btn-primary" onclick="navigate('reading')" style="font-size:.8rem;padding:.9rem 2.5rem">开始今日占卜 ✦</button>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: READING ════════════════ -->
+<div id="page-reading" class="page">
+  <nav style="position:relative;background:transparent;border:none;padding:1.5rem 2.5rem 0">
+    <div style="display:flex;align-items:center;gap:.8rem;cursor:pointer;width:fit-content" onclick="navigate('home')">
+      <span style="color:var(--gold);font-size:.8rem">←</span>
+      <span style="font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;color:var(--text-secondary);text-transform:uppercase">返回首页</span>
+    </div>
+  </nav>
+  <div class="reading-page">
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <p class="section-eyebrow">心理探索</p>
+      <h1 class="section-title" style="font-size:1.8rem">今日占卜</h1>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps">
+      <div class="step active" id="step1-indicator">
+        <div class="step-num">1</div>
+        <div class="step-label">方向</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step2-indicator">
+        <div class="step-num">2</div>
+        <div class="step-label">牌阵</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step3-indicator">
+        <div class="step-num">3</div>
+        <div class="step-label">翻牌</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step4-indicator">
+        <div class="step-num">4</div>
+        <div class="step-label">解读</div>
+      </div>
+    </div>
+
+    <!-- Step 1: Direction -->
+    <div class="step-panel active" id="panel-step1">
+      <div style="text-align:center;margin-bottom:.5rem">
+        <p style="font-family:'Cinzel',serif;font-size:.9rem;color:var(--text-primary)">你想探索哪个方向？</p>
+        <p style="font-size:.8rem;color:var(--text-secondary);font-style:italic">选择一个方向，让牌面的解读更有针对性</p>
+      </div>
+      <div class="direction-grid">
+        <div class="direction-card" onclick="selectDirection(this,'love')">
+          <div class="dir-symbol">♡</div>
+          <div class="dir-name">感情与关系</div>
+          <div class="dir-desc">爱情、友谊、人际</div>
+        </div>
+        <div class="direction-card" onclick="selectDirection(this,'career')">
+          <div class="dir-symbol">◈</div>
+          <div class="dir-name">事业与财务</div>
+          <div class="dir-desc">工作、目标、金钱</div>
+        </div>
+        <div class="direction-card" onclick="selectDirection(this,'growth')">
+          <div class="dir-symbol">◎</div>
+          <div class="dir-name">个人成长</div>
+          <div class="dir-desc">内在探索、自我觉察</div>
+        </div>
+        <div class="direction-card" onclick="selectDirection(this,'general')">
+          <div class="dir-symbol">✦</div>
+          <div class="dir-name">综合指引</div>
+          <div class="dir-desc">当下整体生命能量</div>
+        </div>
+      </div>
+      <div class="question-wrap">
+        <p style="font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.15em;color:var(--text-secondary);text-transform:uppercase;margin-bottom:.6rem">你的问题（选填）</p>
+        <textarea class="question-input" id="questionInput" rows="3" placeholder="在心里默想你想探索的问题，或直接写下来……" maxlength="200"></textarea>
+        <p class="input-hint" id="charCount">0 / 200</p>
+      </div>
+      <div style="text-align:center;margin-top:1.5rem">
+        <button class="btn-primary" id="step1Next" style="opacity:.4;pointer-events:none" onclick="goToStep(2)">选择牌阵 →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Spread -->
+    <div class="step-panel" id="panel-step2">
+      <div style="text-align:center;margin-bottom:1rem">
+        <p style="font-family:'Cinzel',serif;font-size:.9rem;color:var(--text-primary)">选择牌阵</p>
+        <p style="font-size:.8rem;color:var(--text-secondary);font-style:italic">不同牌阵提供不同深度的解读视角</p>
+      </div>
+      <div class="spread-select-grid">
+        <div class="spread-option" onclick="selectSpread(this,'single',1)">
+          <div class="spread-pips"><div class="pip"></div></div>
+          <div class="spread-opt-name">每日一问</div>
+          <div class="spread-opt-count">1张牌</div>
+          <div style="margin-top:.5rem"><span class="tag tag-free" style="font-size:.5rem">免费</span></div>
+        </div>
+        <div class="spread-option selected" onclick="selectSpread(this,'three',3)">
+          <div class="spread-pips"><div class="pip"></div><div class="pip"></div><div class="pip"></div></div>
+          <div class="spread-opt-name">三牌阵</div>
+          <div class="spread-opt-count">3张牌</div>
+          <div style="margin-top:.5rem"><span class="tag tag-free" style="font-size:.5rem">免费</span></div>
+        </div>
+        <div class="spread-option locked" onclick="showUpgrade()">
+          <div class="spread-pips"><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div>
+          <div class="spread-opt-name">五芒星阵</div>
+          <div class="spread-opt-count">5张牌</div>
+          <div style="margin-top:.5rem"><span class="tag tag-pro" style="font-size:.5rem">Pro</span></div>
+          <div class="spread-option-lock">🔒<span style="font-size:.55rem">升级解锁</span></div>
+        </div>
+        <div class="spread-option locked" onclick="showUpgrade()">
+          <div class="spread-pips" style="max-width:90px">
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div>
+          </div>
+          <div class="spread-opt-name">凯尔特十字</div>
+          <div class="spread-opt-count">10张牌</div>
+          <div style="margin-top:.5rem"><span class="tag tag-pro" style="font-size:.5rem">Pro</span></div>
+          <div class="spread-option-lock">🔒<span style="font-size:.55rem">升级解锁</span></div>
+        </div>
+        <div class="spread-option locked" onclick="showUpgrade()">
+          <div class="spread-pips">
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            <div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div>
+          </div>
+          <div class="spread-opt-name">关系牌阵</div>
+          <div class="spread-opt-count">7张牌</div>
+          <div style="margin-top:.5rem"><span class="tag tag-pro" style="font-size:.5rem">Pro</span></div>
+          <div class="spread-option-lock">🔒<span style="font-size:.55rem">升级解锁</span></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;justify-content:center;margin-top:2rem">
+        <button class="btn-ghost" onclick="goToStep(1)">← 返回</button>
+        <button class="btn-primary" onclick="goToStep(3)">开始抽牌 →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Card draw -->
+    <div class="step-panel" id="panel-step3">
+      <div style="text-align:center;margin-bottom:1rem">
+        <p style="font-family:'Cinzel',serif;font-size:.9rem;color:var(--text-primary)">专注内心，依次翻开牌面</p>
+        <p style="font-size:.8rem;color:var(--text-secondary);font-style:italic" id="flipHint">点击牌面揭示你的指引 — 还有 <span id="remainCount">3</span> 张</p>
+      </div>
+      <div class="card-arena">
+        <div class="cards-row" id="cardsRow"></div>
+      </div>
+      <div style="text-align:center">
+        <button class="btn-primary" id="readingBtn" style="opacity:.3;pointer-events:none" onclick="goToStep(4)">查看解读 →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Result -->
+    <div class="step-panel" id="panel-step4">
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <p class="section-eyebrow">解读结果</p>
+        <h2 style="font-family:'Cinzel',serif;font-size:1.1rem;color:var(--text-primary)" id="readingTitle">感情与关系 · 三牌阵</h2>
+      </div>
+
+      <!-- Drawn cards mini display -->
+      <div style="display:flex;gap:.8rem;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap" id="resultCardRow"></div>
+
+      <!-- Free result -->
+      <div class="result-container">
+        <div class="result-header">
+          <div class="result-icon">☽</div>
+          <div class="result-meta">
+            <div class="result-title">牌面解读</div>
+            <div class="result-subtitle">基于荣格原型心理学 · 仅供娱乐参考</div>
+          </div>
+          <span class="tag tag-free">免费解读</span>
+        </div>
+        <div class="result-body paywall">
+          <div class="result-text" id="freeReadingText">
+            <strong>女祭司 · 星星 · 愚者</strong><br><br>
+            这组牌面呈现出一种深刻的<strong>内在转化</strong>之旅。女祭司在过去位置提示你，你一直保持着某种直觉上的等待与观察，没有轻易行动。星星在现在的位置是极为美好的信号——它象征着历经混沌后重新燃起的希望之光，牌面提示此刻你内心已经开始感受到平静与方向感的回归。
+            <br><br>
+            愚者以逆位出现在未来，这并非负面信号，而是提醒你：前路的新开始可能需要你比以往更谨慎地评估风险，不要因为对新鲜感的渴望而忽略了已有的智慧积累。
+          </div>
+          <div class="result-quote">"在混沌之后，平静已悄然降临，相信内心那道微光的指引。"</div>
+          <div style="height:80px"></div>
+          <div class="paywall-blur">
+            <p class="paywall-text">解锁完整解读 · 逐牌详析 · 行动建议</p>
+            <button class="btn-primary" style="font-size:.7rem" onclick="showUpgrade()">升级 Pro 查看完整解读 ✦</button>
+          </div>
+        </div>
+
+        <!-- Mood rating -->
+        <div class="mood-rating">
+          <span class="mood-label">看完这段解读，你的感受：</span>
+          <div class="mood-stars" id="moodStars">
+            <span class="mood-star" onclick="rateMood(1)">☆</span>
+            <span class="mood-star" onclick="rateMood(2)">☆</span>
+            <span class="mood-star" onclick="rateMood(3)">☆</span>
+            <span class="mood-star" onclick="rateMood(4)">☆</span>
+            <span class="mood-star" onclick="rateMood(5)">☆</span>
+          </div>
+        </div>
+
+        <!-- Share bar -->
+        <div class="share-bar">
+          <span class="share-label">分享</span>
+          <button class="btn-outline" style="font-size:.65rem;padding:.4rem .9rem" onclick="showShareModal()">生成分享卡片</button>
+          <button class="btn-ghost" style="font-size:.65rem" onclick="copyShareLink()">复制链接</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
+        <button class="btn-outline" onclick="resetReading()">再占一次</button>
+        <button class="btn-ghost" onclick="navigate('journal')">查看历史记录</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: DAILY ════════════════ -->
+<div id="page-daily" class="page">
+  <nav style="position:relative;background:transparent;border:none;padding:1.5rem 2.5rem 0">
+    <div style="display:flex;align-items:center;gap:.8rem;cursor:pointer;width:fit-content" onclick="navigate('home')">
+      <span style="color:var(--gold);font-size:.8rem">←</span>
+      <span style="font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;color:var(--text-secondary);text-transform:uppercase">返回首页</span>
+    </div>
+  </nav>
+  <div class="daily-page">
+    <div class="daily-hero">
+      <p class="daily-date" id="todayDate"></p>
+      <p class="section-eyebrow">每日运势</p>
+      <h1 class="section-title" style="font-size:1.6rem;margin-bottom:.5rem">今日宇宙能量</h1>
+      <div class="daily-card-showcase">
+        <div class="daily-symbol">⭐</div>
+        <div class="daily-cardname">星星</div>
+      </div>
+      <h2 class="daily-theme">希望与指引</h2>
+      <p class="daily-content">今日的宇宙能量由<strong>星星</strong>牌主导，带来一种经历风浪后的平静与清明。牌面提示今天是适合审视内心真实渴望的时机——不是焦虑地追问"我应该做什么"，而是静下来聆听"我真正想要什么"。如果近期你一直处于高压或混乱状态，今天的能量支持你找回那根内在的定海神针。尝试在今天做一件纯粹为自己喜悦而做的事情。</p>
+    </div>
+
+    <!-- Check-in strip -->
+    <div class="checkin-strip">
+      <div class="checkin-left">
+        <div class="checkin-title">本周签到</div>
+        <div class="checkin-streak">🔥 已连续签到 3 天</div>
+      </div>
+      <div class="checkin-dots">
+        <div class="checkin-dot done" title="周一">一</div>
+        <div class="checkin-dot done" title="周二">二</div>
+        <div class="checkin-dot done" title="周三">三</div>
+        <div class="checkin-dot today" title="今天（周四）">四</div>
+        <div class="checkin-dot" title="周五">五</div>
+        <div class="checkin-dot" title="周六">六</div>
+        <div class="checkin-dot" title="周日">日</div>
+      </div>
+      <button class="btn-primary" style="font-size:.65rem;padding:.5rem 1rem">今日签到 ✦</button>
+    </div>
+
+    <div class="divider"><span>☽ ✦ ☾</span></div>
+
+    <div style="text-align:center;margin-bottom:1rem">
+      <p class="section-eyebrow">更深一步</p>
+      <h3 style="font-family:'Cinzel',serif;font-size:1rem;color:var(--text-primary);margin-bottom:.5rem">想针对具体问题探索吗？</h3>
+      <p style="font-size:.82rem;color:var(--text-secondary);font-style:italic">每日运势是宇宙整体能量的概览，占卜则帮助你聚焦于具体问题</p>
+    </div>
+    <div style="text-align:center;margin-top:1rem">
+      <button class="btn-primary" onclick="navigate('reading')">开始今日占卜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: CARDS ════════════════ -->
+<div id="page-cards" class="page">
+  <nav style="position:relative;background:transparent;border:none;padding:1.5rem 2.5rem 0">
+    <div style="display:flex;align-items:center;gap:.8rem;cursor:pointer;width:fit-content" onclick="navigate('home')">
+      <span style="color:var(--gold);font-size:.8rem">←</span>
+      <span style="font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;color:var(--text-secondary);text-transform:uppercase">返回首页</span>
+    </div>
+  </nav>
+  <div class="library-page">
+    <div style="margin-bottom:1.5rem">
+      <p class="section-eyebrow">探索牌义</p>
+      <h1 class="section-title" style="font-size:1.6rem">塔罗牌义百科</h1>
+      <p style="font-size:.82rem;color:var(--text-secondary);font-style:italic;margin-top:.5rem">78 张牌的象征与心理学解读</p>
+    </div>
+    <div class="library-filters">
+      <button class="filter-btn active" onclick="filterCards(this,'all')">全部</button>
+      <button class="filter-btn" onclick="filterCards(this,'major')">大阿卡纳</button>
+      <button class="filter-btn" onclick="filterCards(this,'minor')">小阿卡纳</button>
+      <button class="filter-btn" onclick="filterCards(this,'wands')">权杖</button>
+      <button class="filter-btn" onclick="filterCards(this,'cups')">圣杯</button>
+      <button class="filter-btn" onclick="filterCards(this,'swords')">宝剑</button>
+      <button class="filter-btn" onclick="filterCards(this,'pentacles')">星币</button>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: JOURNAL ════════════════ -->
+<div id="page-journal" class="page">
+  <nav style="position:relative;background:transparent;border:none;padding:1.5rem 2.5rem 0">
+    <div style="display:flex;align-items:center;gap:.8rem;cursor:pointer;width:fit-content" onclick="navigate('home')">
+      <span style="color:var(--gold);font-size:.8rem">←</span>
+      <span style="font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;color:var(--text-secondary);text-transform:uppercase">返回首页</span>
+    </div>
+  </nav>
+  <div class="journal-page">
+    <div style="margin-bottom:1.5rem">
+      <p class="section-eyebrow">内在积累</p>
+      <h1 class="section-title" style="font-size:1.6rem">占卜日记</h1>
+    </div>
+
+    <!-- Stats -->
+    <div class="journal-stats">
+      <div class="stat-card">
+        <div class="stat-value">23</div>
+        <div class="stat-label">总占卜次数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">7</div>
+        <div class="stat-label">本月次数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">3.8</div>
+        <div class="stat-label">平均情绪评分</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">感情</div>
+        <div class="stat-label">最常探索方向</div>
+      </div>
+    </div>
+
+    <!-- Guardian card -->
+    <div class="guardian-card">
+      <div class="guardian-symbol">⭐</div>
+      <div class="guardian-info">
+        <div class="guardian-title">✦ 你的守护牌</div>
+        <div class="guardian-name">星星 · The Star</div>
+        <div class="guardian-desc">在你的23次占卜中，星星牌出现了8次——它象征着希望、净化与内在的光。这是你的灵魂在不断向你传递的信息。</div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center">
+      <p style="font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.15em;color:var(--text-secondary);text-transform:uppercase">历史记录</p>
+      <button class="btn-ghost" style="font-size:.65rem">筛选 ▾</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+
+    <div style="text-align:center;margin-top:2rem">
+      <p style="font-size:.75rem;color:var(--text-dim);font-style:italic">占卜日记为 Pro 会员专属功能</p>
+      <button class="btn-outline" style="margin-top:.8rem;font-size:.7rem" onclick="navigate('pricing')">升级 Pro 解锁完整日记</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: PRICING ════════════════ -->
+<div id="page-pricing" class="page">
+  <nav style="position:relative;background:transparent;border:none;padding:1.5rem 2.5rem 0">
+    <div style="display:flex;align-items:center;gap:.8rem;cursor:pointer;width:fit-content" onclick="navigate('home')">
+      <span style="color:var(--gold);font-size:.8rem">←</span>
+      <span style="font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;color:var(--text-secondary);text-transform:uppercase">返回首页</span>
+    </div>
+  </nav>
+  <div class="pricing-page">
+    <div style="text-align:center;margin-bottom:1rem">
+      <p class="section-eyebrow">会员方案</p>
+      <h1 class="section-title" style="font-size:1.8rem">选择你的旅程</h1>
+      <p style="font-size:.85rem;color:var(--text-secondary);font-style:italic;margin-top:.5rem;max-width:400px;margin-left:auto;margin-right:auto">每一层都有专属的宇宙指引，选择适合此刻的你</p>
+    </div>
+    <div class="pricing-grid">
+      <!-- Free -->
+      <div class="plan-card">
+        <div class="plan-tier">探索者</div>
+        <div class="plan-price">免费<sub></sub></div>
+        <div class="plan-desc">感受塔罗心理探索的第一步，无需付费即可开始</div>
+        <ul class="plan-features">
+          <li>每日1次三牌阵占卜</li>
+          <li>每日运势查看</li>
+          <li>基础牌面解读（150字）</li>
+          <li>分享结果卡片</li>
+          <li class="inactive">深度牌阵解锁</li>
+          <li class="inactive">完整 AI 解读</li>
+          <li class="inactive">占卜日记</li>
+          <li class="inactive">守护牌分析</li>
+        </ul>
+        <button class="btn-outline" style="width:100%">当前方案</button>
+      </div>
+      <!-- Pro -->
+      <div class="plan-card featured">
+        <div class="plan-badge">最受欢迎 · 7天免费试用</div>
+        <div class="plan-tier">引导者 Pro</div>
+        <div class="plan-price"><sup>¥</sup>28<sub>/月</sub></div>
+        <div class="plan-desc">深入探索命运的每个维度，解锁全部高级功能</div>
+        <ul class="plan-features">
+          <li>每日无限次占卜</li>
+          <li>全部 5 种牌阵解锁</li>
+          <li>AI 深度解读（900-1100字）</li>
+          <li>逐牌详析 + 行动建议</li>
+          <li>完整占卜历史记录</li>
+          <li>守护牌 + 情绪曲线分析</li>
+          <li>占卜日记功能</li>
+          <li class="inactive">月度深度报告</li>
+        </ul>
+        <button class="btn-primary" style="width:100%" onclick="showToast('正在跳转至支付页面…')">开始免费试用 ✦</button>
+        <p style="text-align:center;font-size:.65rem;color:var(--text-dim);margin-top:.6rem">7天试用，随时可取消</p>
+      </div>
+      <!-- Premium -->
+      <div class="plan-card">
+        <div class="plan-tier">觉醒者 Premium</div>
+        <div class="plan-price"><sup>¥</sup>68<sub>/月</sub></div>
+        <div class="plan-desc">与宇宙最深层的连接，专属的深度陪伴服务</div>
+        <ul class="plan-features">
+          <li>全部 Pro 会员权益</li>
+          <li>AI 月度深度报告</li>
+          <li>专属占卜师人工点评</li>
+          <li>自定义牌阵创建</li>
+          <li>优先客服支持</li>
+          <li>早期新功能体验权</li>
+        </ul>
+        <button class="btn-outline" style="width:100%" onclick="showToast('正在跳转至支付页面…')">立即升级</button>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="divider" style="margin-top:3rem"><span>常见问题</span></div>
+    <div style="max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:1rem">
+      <div style="padding:1.2rem;background:var(--surface);border:0.5px solid var(--border)">
+        <p style="font-family:'Cinzel',serif;font-size:.78rem;color:var(--text-primary);margin-bottom:.4rem">这是真正的占卜吗？</p>
+        <p style="font-size:.78rem;color:var(--text-secondary);line-height:1.7">ARCANA 是心理探索工具，基于荣格原型理论。塔罗牌解读帮助你进行自我觉察，不构成对未来的预测，也不是任何形式的算命。</p>
+      </div>
+      <div style="padding:1.2rem;background:var(--surface);border:0.5px solid var(--border)">
+        <p style="font-family:'Cinzel',serif;font-size:.78rem;color:var(--text-primary);margin-bottom:.4rem">如何取消订阅？</p>
+        <p style="font-size:.78rem;color:var(--text-secondary);line-height:1.7">可在"个人中心 → 会员管理"随时取消，取消后仍可使用至当前计费周期结束，不会立即生效。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ PAGE: PROFILE ════════════════ -->
+<div id="page-profile" class="page">
+  <nav style="position:relative;background:transparent;border:none;padding:1.5rem 2.5rem 0">
+    <div style="display:flex;align-items:center;gap:.8rem;cursor:pointer;width:fit-content" onclick="navigate('home')">
+      <span style="color:var(--gold);font-size:.8rem">←</span>
+      <span style="font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;color:var(--text-secondary);text-transform:uppercase">返回首页</span>
+    </div>
+  </nav>
+  <div class="profile-page">
+    <div style="margin-bottom:1.5rem">
+      <p class="section-eyebrow">个人空间</p>
+      <h1 class="section-title" style="font-size:1.6rem">用户中心</h1>
+    </div>
+    <div class="profile-header">
+      <div class="profile-avatar">月</div>
+      <div>
+        <div class="profile-name">月下探索者</div>
+        <div class="profile-email">explorer@arcana.app</div>
+        <div class="profile-tier-badge">✦ 免费会员</div>
+      </div>
+      <button class="btn-outline" style="margin-left:auto;font-size:.65rem" onclick="navigate('pricing')">升级 Pro</button>
+    </div>
+
+    <!-- Settings -->
+    <div class="settings-group">
+      <div class="settings-title">个人信息</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">昵称</div><div class="settings-row-sub">月下探索者</div></div>
+        <button class="btn-ghost" style="font-size:.65rem">修改</button>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">星座</div><div class="settings-row-sub">未设置（设置后可个性化每日运势）</div></div>
+        <button class="btn-ghost" style="font-size:.65rem">设置</button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-title">通知与偏好</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">每日运势推送</div><div class="settings-row-sub">每天 8:00 收到今日运势提醒</div></div>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">占卜记录邮件汇总</div><div class="settings-row-sub">每周日发送本周占卜摘要</div></div>
+        <div class="toggle" onclick="this.classList.toggle('on')"></div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-title">数据与隐私</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">导出我的数据</div><div class="settings-row-sub">下载全部占卜记录（JSON 格式）</div></div>
+        <button class="btn-ghost" style="font-size:.65rem">导出</button>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">隐私政策</div></div>
+        <button class="btn-ghost" style="font-size:.65rem">查看 →</button>
+      </div>
+    </div>
+
+    <div class="danger-zone">
+      <div class="danger-title">⚠ 危险操作</div>
+      <div class="settings-row" style="border:none;padding:.5rem 0">
+        <div><div class="settings-row-label" style="font-size:.8rem">注销账户</div><div class="settings-row-sub">永久删除所有数据，此操作不可撤销</div></div>
+        <button class="btn-ghost" style="font-size:.65rem;color:var(--ember)">注销</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Toast ─── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// STAR FIELD
+// ══════════════════════════════════════
+(function(){
+  const canvas = document.getElementById('star-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = document.body.scrollHeight;
+  }
+  function init(){
+    stars = [];
+    for(let i=0;i<180;i++){
+      stars.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        r: Math.random()*1.2+.2,
+        o: Math.random(),
+        speed: Math.random()*.008+.002,
+        phase: Math.random()*Math.PI*2
+      });
+    }
+  }
+  function draw(t){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s=>{
+      const op = s.o * (0.4 + 0.6*Math.sin(t*s.speed+s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(232,220,200,${op})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();
+  init();
+  window.addEventListener('resize',()=>{resize();init()});
+  requestAnimationFrame(draw);
+})();
+
+// ══════════════════════════════════════
+// DISCLAIMER
+// ══════════════════════════════════════
+function checkDisclaimer(){
+  const cb = document.getElementById('disclaimerCheck');
+  const btn = document.getElementById('disclaimerBtn');
+  btn.classList.toggle('ready', cb.checked);
+}
+function acceptDisclaimer(){
+  const cb = document.getElementById('disclaimerCheck');
+  if(!cb.checked) return;
+  document.getElementById('disclaimerModal').classList.remove('show');
+  document.getElementById('mainNav').style.display='flex';
+  localStorage.setItem('arcana_disclaimer','accepted');
+}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+const PAGES = ['home','reading','daily','cards','journal','pricing','profile'];
+function navigate(id){
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('active',p===id);
+  });
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.classList.toggle('active-link', a.dataset.page===id);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='cards') renderCardsGrid();
+  if(id==='journal') renderHistory();
+  if(id==='daily') setDailyDate();
+  return false;
+}
+function setDailyDate(){
+  const d=new Date();
+  const opts={year:'numeric',month:'long',day:'numeric',weekday:'long'};
+  document.getElementById('todayDate').textContent=d.toLocaleDateString('zh-CN',opts);
+}
+
+// ══════════════════════════════════════
+// READING FLOW
+// ══════════════════════════════════════
+let currentStep=1, selectedDirection='', selectedSpread='three', spreadCount=3;
+let revealedCount=0;
+
+const CARDS_DATA=[
+  {id:0,name:'愚者',symbol:'🌟',arcana:'major'},
+  {id:1,name:'魔术师',symbol:'⚡',arcana:'major'},
+  {id:2,name:'女祭司',symbol:'🌙',arcana:'major'},
+  {id:3,name:'皇后',symbol:'🌸',arcana:'major'},
+  {id:4,name:'皇帝',symbol:'⚔',arcana:'major'},
+  {id:5,name:'教皇',symbol:'✝',arcana:'major'},
+  {id:6,name:'恋人',symbol:'♡',arcana:'major'},
+  {id:7,name:'战车',symbol:'🏆',arcana:'major'},
+  {id:8,name:'力量',symbol:'🦁',arcana:'major'},
+  {id:9,name:'隐者',symbol:'🕯',arcana:'major'},
+  {id:10,name:'命运之轮',symbol:'☸',arcana:'major'},
+  {id:11,name:'正义',symbol:'⚖',arcana:'major'},
+  {id:12,name:'倒吊人',symbol:'🔱',arcana:'major'},
+  {id:13,name:'死神',symbol:'🌑',arcana:'major'},
+  {id:14,name:'节制',symbol:'⚗',arcana:'major'},
+  {id:15,name:'恶魔',symbol:'🔗',arcana:'major'},
+  {id:16,name:'塔',symbol:'⚡',arcana:'major'},
+  {id:17,name:'星星',symbol:'⭐',arcana:'major'},
+  {id:18,name:'月亮',symbol:'🌕',arcana:'major'},
+  {id:19,name:'太阳',symbol:'☀',arcana:'major'},
+  {id:20,name:'审判',symbol:'📯',arcana:'major'},
+  {id:21,name:'世界',symbol:'🌍',arcana:'major'},
+  {id:22,name:'权杖一',symbol:'🔥',arcana:'minor',suit:'wands'},
+  {id:23,name:'权杖二',symbol:'🔥',arcana:'minor',suit:'wands'},
+  {id:24,name:'圣杯一',symbol:'💧',arcana:'minor',suit:'cups'},
+  {id:25,name:'圣杯二',symbol:'💧',arcana:'minor',suit:'cups'},
+  {id:26,name:'宝剑一',symbol:'💨',arcana:'minor',suit:'swords'},
+  {id:27,name:'宝剑二',symbol:'💨',arcana:'minor',suit:'swords'},
+  {id:28,name:'星币一',symbol:'🌿',arcana:'minor',suit:'pentacles'},
+  {id:29,name:'星币二',symbol:'🌿',arcana:'minor',suit:'pentacles'},
+];
+
+const POSITIONS = {
+  single:['当下核心'],
+  three:['过去','现在','未来'],
+  five:['现状','挑战','潜意识','行动','结果'],
+  celtic:['现状','阻碍','基础','过去','结果','近期','内在','外在','希望','最终'],
+  love:['你','对方','关系核心','障碍','你的期待','对方期待','走向'],
+};
+
+let drawnCards=[];
+
+function cryptoRandom(max){
+  const arr=new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return arr[0]%max;
+}
+
+function drawCards(count){
+  const deck=[...CARDS_DATA];
+  const drawn=[];
+  for(let i=0;i<count;i++){
+    const idx=cryptoRandom(deck.length);
+    const card=deck.splice(idx,1)[0];
+    const rv=new Uint8Array(1);
+    crypto.getRandomValues(rv);
+    drawn.push({...card, isReversed: rv[0]>127});
+  }
+  return drawn;
+}
+
+function selectDirection(el,dir){
+  document.querySelectorAll('.direction-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedDirection=dir;
+  const btn=document.getElementById('step1Next');
+  btn.style.opacity='1';btn.style.pointerEvents='auto';
+}
+
+function selectSpread(el,type,count){
+  if(el.classList.contains('locked'))return;
+  document.querySelectorAll('.spread-option:not(.locked)').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSpread=type;spreadCount=count;
+}
+
+function goToStep(n){
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('panel-step'+i).classList.toggle('active',i===n);
+    const ind=document.getElementById('step'+i+'-indicator');
+    ind.classList.remove('active','done');
+    if(i<n) ind.classList.add('done');
+    else if(i===n) ind.classList.add('active');
+  });
+  if(n===3) buildCardArena();
+  if(n===4) showResult();
+  currentStep=n;
+}
+
+function buildCardArena(){
+  const pos=POSITIONS[selectedSpread]||POSITIONS.three;
+  revealedCount=0;
+  drawnCards=drawCards(spreadCount);
+  const row=document.getElementById('cardsRow');
+  row.innerHTML='';
+  document.getElementById('remainCount').textContent=spreadCount;
+  document.getElementById('readingBtn').style.opacity='.3';
+  document.getElementById('readingBtn').style.pointerEvents='none';
+  drawnCards.forEach((card,i)=>{
+    const el=document.createElement('div');
+    el.className='tarot-card'+(card.isReversed?' reversed':'');
+    el.innerHTML=`
+      <div class="card-pos-label">${pos[i]||''}</div>
+      <div class="card-back">
+        <svg class="card-back-pattern" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="25" cy="25" r="18" stroke="#b8955a" stroke-width="0.5"/>
+          <circle cx="25" cy="25" r="8" stroke="#b8955a" stroke-width="0.5"/>
+          <line x1="25" y1="4" x2="25" y2="46" stroke="#b8955a" stroke-width="0.5"/>
+          <line x1="4" y1="25" x2="46" y2="25" stroke="#b8955a" stroke-width="0.5"/>
+          <line x1="12" y1="12" x2="38" y2="38" stroke="#b8955a" stroke-width="0.4" opacity="0.5"/>
+          <line x1="38" y1="12" x2="12" y2="38" stroke="#b8955a" stroke-width="0.4" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="card-face">
+        <div class="card-symbol">${card.symbol}</div>
+        <div class="card-name">${card.name}${card.isReversed?'<div class="reversed-tag">逆位</div>':''}</div>
+      </div>`;
+    el.onclick=()=>revealCard(el,i);
+    row.appendChild(el);
+  });
+}
+
+function revealCard(el,idx){
+  if(el.classList.contains('revealed'))return;
+  el.classList.add('revealed');
+  revealedCount++;
+  const rem=spreadCount-revealedCount;
+  document.getElementById('remainCount').textContent=rem;
+  if(rem===0){
+    document.getElementById('flipHint').innerHTML='所有牌面已揭示 ✦ 查看你的解读';
+    const btn=document.getElementById('readingBtn');
+    btn.style.opacity='1';btn.style.pointerEvents='auto';
+  }
+}
+
+function showResult(){
+  const dirLabels={love:'感情与关系',career:'事业与财务',growth:'个人成长',general:'综合指引'};
+  const spreadLabels={single:'每日一问',three:'三牌阵',five:'五芒星阵',celtic:'凯尔特十字',love:'关系牌阵'};
+  document.getElementById('readingTitle').textContent=
+    `${dirLabels[selectedDirection]||'综合指引'} · ${spreadLabels[selectedSpread]}`;
+  const pos=POSITIONS[selectedSpread]||POSITIONS.three;
+  const row=document.getElementById('resultCardRow');
+  row.innerHTML='';
+  drawnCards.forEach((c,i)=>{
+    const el=document.createElement('div');
+    el.style.cssText='text-align:center;min-width:60px';
+    el.innerHTML=`
+      <div style="width:52px;height:80px;background:var(--surface3);border:0.5px solid var(--border-bright);
+        border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        margin:0 auto .3rem;${c.isReversed?'transform:rotate(180deg)':''}">
+        <div style="font-size:1rem;margin-bottom:.2rem">${c.symbol}</div>
+      </div>
+      <div style="font-family:'Cinzel',serif;font-size:.52rem;color:var(--gold);letter-spacing:.05em">${c.name}</div>
+      <div style="font-size:.5rem;color:var(--text-dim);margin-top:.1rem">${pos[i]||''}</div>
+      ${c.isReversed?'<div style="font-size:.45rem;color:var(--ember)">逆位</div>':''}`;
+    row.appendChild(el);
+  });
+  // Update share data
+  if(drawnCards[0]){
+    document.getElementById('shareCardName').textContent=drawnCards[0].name;
+  }
+}
+
+function resetReading(){
+  drawnCards=[];revealedCount=0;selectedDirection='';
+  document.querySelectorAll('.direction-card').forEach(c=>c.classList.remove('selected'));
+  const btn=document.getElementById('step1Next');
+  btn.style.opacity='.4';btn.style.pointerEvents='none';
+  goToStep(1);
+}
+
+// Question char count
+const qi=document.getElementById('questionInput');
+if(qi) qi.addEventListener('input',function(){
+  document.getElementById('charCount').textContent=this.value.length+' / 200';
+});
+
+// ══════════════════════════════════════
+// CARDS GRID
+// ══════════════════════════════════════
+function renderCardsGrid(filter='all'){
+  const grid=document.getElementById('cardsGrid');
+  if(!grid)return;
+  grid.innerHTML='';
+  const filtered=CARDS_DATA.filter(c=>{
+    if(filter==='all')return true;
+    if(filter==='major')return c.arcana==='major';
+    if(filter==='minor')return c.arcana==='minor';
+    return c.suit===filter;
+  });
+  filtered.forEach(card=>{
+    const el=document.createElement('div');
+    el.className='card-thumb'+(card.arcana==='major'?' major':'');
+    el.innerHTML=`
+      <div class="card-thumb-symbol">${card.symbol}</div>
+      <div class="card-thumb-name">${card.name}</div>
+      <div class="card-thumb-arcana">${card.arcana==='major'?'大阿卡纳':card.suit||'小阿卡纳'}</div>`;
+    el.onclick=()=>showToast(`${card.name} — 点击查看详细牌义`);
+    grid.appendChild(el);
+  });
+}
+function filterCards(btn,filter){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCardsGrid(filter);
+}
+
+// ══════════════════════════════════════
+// JOURNAL / HISTORY
+// ══════════════════════════════════════
+const HISTORY_DATA=[
+  {date:'03-18',direction:'love',question:'我们之间还有可能吗？',cards:['🌙','⭐','🌟'],quote:'内心深处，答案早已存在'},
+  {date:'03-15',direction:'career',question:'这个决定是正确的吗？',cards:['⚡','⚖','🌍'],quote:'行动的时机已经成熟'},
+  {date:'03-12',direction:'growth',question:'',cards:['🕯','🌕','🔱'],quote:'静默中蕴含着最深的智慧'},
+  {date:'03-09',direction:'general',question:'',cards:['🌸','♡','⭐'],quote:'爱与美是当下最大的能量'},
+  {date:'03-05',direction:'love',question:'我该如何放下这段关系？',cards:['🌑','⚡','🌟'],quote:'终结也是新生的另一种形式'},
+];
+const DIR_LABELS={love:'感情与关系',career:'事业与财务',growth:'个人成长',general:'综合指引'};
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  if(!list)return;
+  list.innerHTML='';
+  HISTORY_DATA.forEach(h=>{
+    const el=document.createElement('div');
+    el.className='history-item';
+    el.innerHTML=`
+      <div class="history-date">3月${h.date.split('-')[1]}日</div>
+      <div class="history-cards">${h.cards.map(s=>`<div class="history-pip">${s}</div>`).join('')}</div>
+      <div class="history-body">
+        <div class="history-direction">${DIR_LABELS[h.direction]}</div>
+        <div class="history-question">${h.question||'（无问题）'}</div>
+        <div class="history-quote">"${h.quote}"</div>
+      </div>
+      <div style="font-size:.65rem;color:var(--text-dim)">→</div>`;
+    list.appendChild(el);
+  });
+}
+
+// ══════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════
+function showUpgrade(){
+  document.getElementById('upgradeModal').classList.add('show');
+}
+function closeUpgrade(){
+  document.getElementById('upgradeModal').classList.remove('show');
+}
+function showShareModal(){
+  document.getElementById('shareModal').classList.add('show');
+}
+function closeShare(){
+  document.getElementById('shareModal').classList.remove('show');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',function(e){
+    if(e.target===this && this.id!=='disclaimerModal'){
+      this.classList.remove('show');
+    }
+  });
+});
+
+// ══════════════════════════════════════
+// MOOD RATING
+// ══════════════════════════════════════
+function rateMood(n){
+  document.querySelectorAll('.mood-star').forEach((s,i)=>{
+    s.classList.toggle('active',i<n);
+    s.textContent=i<n?'★':'☆';
+  });
+  setTimeout(()=>showToast('感谢你的反馈 ✦'),300);
+}
+
+// ══════════════════════════════════════
+// SHARE
+// ══════════════════════════════════════
+function copyShareLink(){
+  showToast('分享链接已复制到剪贴板 ✦');
+  closeShare();
+}
+function downloadCard(){
+  showToast('图片保存功能需接入后端实现');
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+(function init(){
+  // Check if disclaimer was already accepted (for demo skip)
+  // In real app: check localStorage + DB
+  // For demo: uncomment below to skip disclaimer
+  // acceptDisclaimer();
+  setDailyDate();
+})();
+</script>
+</body>
+</html>

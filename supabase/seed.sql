@@ -1,0 +1,2 @@
+-- Seed file intentionally left minimal for now.
+-- Future steps can preload daily themes, tarot metadata, and demo readings.
