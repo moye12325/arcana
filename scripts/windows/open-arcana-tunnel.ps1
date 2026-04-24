@@ -1,6 +1,6 @@
 param(
-  [string]$Server = "10.10.0.14",
-  [string]$User = "ubuntu",
+  [string]$Server = "your-server-host",
+  [string]$User = "your-user",
   [int]$LocalPort = 3000,
   [int]$RemotePort = 3000
 )

@@ -1,6 +1,6 @@
 @echo off
-set SERVER=10.10.0.14
-set USER=ubuntu
+set SERVER=your-server-host
+set USER=your-user
 set LOCAL_PORT=3000
 set REMOTE_PORT=3000
 
